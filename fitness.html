@@ -8,9 +8,6 @@
   <title>Fitness</title>
   <style>
     :root {
-      --accent: #c54b3e;
-      --hstart: #46bc46;
-      --hend: white;
     }
     html, body { display: flex; margin: 0; padding: 0; width: 100%; height: 100%; overscroll-behavior: contain; }
     input, textarea, button, select { font-size: inherit; font-family: inherit; margin: 0; }
@@ -30,46 +27,9 @@
       color: black;
       overflow: hidden;
     }
-    #container { overflow: scroll; }
-    .record {
-      display: flex;
-      flex-direction: column;
-      font-size: 16px;
+    #container {
+      overflow: scroll;
     }
-    .record .idetails { display: flex; justify-content: space-between; padding: 7px 15px 7px 13px; }
-    .record .icontrols { display: flex; gap: 10px; padding: 5px 20px; margin-top: auto; }
-    .record .icontrols button { background: var(--accent); border: none; color: orange; padding: 0px 8px; margin: 0; border-radius: 3px; }
-    .record .icontrols input { accent-color: var(--accent); height: 18px; width: 18px; }
-    .record:not(.selected):not(.blank) .field:placeholder-shown { display: none; }
-    .record:not(.selected) .icontrols { display: none; }
-    .record:not(.selected):not(.blank) .title { display: none; }
-    .record:not(.selected):not(.blank) .desc { display: none; }
-    .record:not(.selected) .field { pointer-events: none; }
-    .record:not(.selected) .descText { opacity: .7; }
-    .record.blank .titleText { display: none; }
-    .record.blank .descText { display: none; }
-    .record.blank .lastGroup { display: none; }
-    .record.selected { border: 2px solid darkgray; min-height: 120px; }
-    .record.selected .icontrols { background: orange; color: white; }
-    .record.selected .lastInput { display: none; }
-    .record.selected .titleText { display: none; }
-    .record.selected .descText { display: none; }
-    .record.selected .lastLabel { display: none; }
-    .record:not(.pinned).highlight { background: #ffedd7; }
-    .record.selected { background: #ffedd7 !important; }
-    /*
-    .record:nth-last-child(1 of .pinned) { border-bottom: 2px solid #ffc9c9; }
-    */
-    .record:not(.selected):not(.inactive).today { background: #beffbe; color: green; }
-    .record:not(.selected).inactive { opacity: .5; }
-
-    .record .col1 { display: flex; flex-direction: column; }
-    .record .col2 { align-content: center; }
-    .record .lastGroup { display: flex; gap: 5px; align-items: center; user-select: none; padding: 5px; text-align: right; line-height: 18px; }
-    .record .lastLabel { opacity: .7; }
-    .record .lastInput { width: 25px; height: 25px; accent-color: #46bc46; min-width: 25px; min-height: 25px; }
-    .record textarea { field-sizing: content; border: none; outline: none; appearance: none; resize: none; display: flex; align-content: center; background: none; color: inherit; padding: 0; }
-
     #nav {
       display: flex;
       padding: 10px 15px;
@@ -83,6 +43,8 @@
       color: white;
     }
 
+    #hideInactive { display: flex; gap: 8px; align-items: center; }
+
     .switch { position: relative; width: 32px; height: 18px; align-self: center; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; }
@@ -92,39 +54,80 @@
     .slider.round { border-radius: 12px; }
     .slider.round:before { border-radius: 50%; }
 
-    #hideInactive { display: flex; gap: 8px; align-items: center; }
-    .activeStatus { display: flex; gap: 5px; align-items: center; }
-    .pinnedStatus { display: flex; gap: 5px; align-items: center; }
-    .statusGroup { display: flex; gap: 10px; }    
-
-    .pinned-box.expandable { max-height: 130px; overflow: hidden; position: relative; }
-    .box-handle {
-      background: linear-gradient(to bottom, transparent, #D1D9F4);
-      border-bottom: 2px solid #D1D9F4;
-      width: 100%;
-      position: absolute;
-      bottom: 0;
+    .record {
       display: flex;
-      align-items: end;
-      justify-content: center;
-      user-select: none;
-      height: 70px;
-      box-sizing: border-box;
-      font-family: Arial;
-      font-variant: all-small-caps;
-      font-weight: bold;
-      color: white;
-      font-size: 1.3em;
+      flex-direction: column;
+      font-size: 16px;
+      &.today:not(.inactive) {
+        background: #beffbe; color: green;
+      }
+      &.inactive {
+        .titleText, .descText, .col2 { opacity: .3; pointer-events: none; }
+      }
+      .idetails { display: flex; justify-content: space-between; padding: 7px 15px 7px 13px; }
+      .col1 { display: flex; flex-direction: column; }
+      .col2 { align-content: center; }
+      .editText { font-size: .8em; color: #0D75E3; user-select: none; margin: 0 5px; }
+      .descText { opacity: .7; }
+      .lastGroup { display: flex; gap: 5px; align-items: center; user-select: none; padding: 5px; text-align: right; line-height: 18px; }
+      .lastLabel { opacity: .7; }
+      .lastInput { width: 25px; height: 25px; accent-color: #46bc46; min-width: 25px; min-height: 25px; }
     }
-    body.pinnedExpanded .pinned-box.expandable { max-height: initial; overflow: auto; padding-bottom: 70px; }
-    body.pinnedExpanded .pinned-box .handle-text::after { content: "Collapse"; }
-    .pinned-box .handle-text::after { content: "Expand"; }
-    body:not(.pinnedExpanded) .pinned-box .record { pointer-events: none; }
 
+    .pinned-box { border-bottom: 1px solid darkgray; }
+
+    body:not(.dialog) #details { display: none; }
+    body:not(.dialog) #overlay { display: none; }
+    #overlay {
+      background: black;
+      opacity: .1;
+      position: absolute;
+      top: 0;
+      border: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+    #details {
+      position: absolute;
+      background: #ffedd7;
+      box-shadow: 2px 2px 6px #dcd7d0;
+      border: 1px solid #ffbf71;
+      border-radius: 5px;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      margin: auto;
+      width: 90%;
+      max-width: 400px;
+      max-height: 300px;
+      height: fit-content;
+      min-height: 100px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      padding: 5px;
+      gap: 5px;
+      button:not(:enabled) { opacity: .5; }
+      .title, .desc { resize: none; border: none; outline: none; padding: 5px; margin: 0 5px; }
+      .dtop, .dcontrols { display: flex; user-select: none; }
+      .dtop { justify-content: space-between; padding: 0 5px; }
+      .dcontrols { justify-content: end; gap: 10px; padding: 5px; }
+      .delButton { background: none; border: none; color: orangered; padding: 0 2px; font-size: .9em; }
+      .cancelButton { background: none; border: none; }
+      .saveButton { background: orange; color: white; border: none; border-radius: 5px; }
+      .activeStatus { display: flex; gap: 5px; align-items: center; }
+      .pinnedStatus { display: flex; gap: 5px; align-items: center; }
+      .statusGroup { display: flex; gap: 10px; }    
   </style>
 </head>
 <body>
   <div id="app">
+    <div id="details"></div>
+    <div id="overlay"></div>
     <div id="nav">
       <a id="addButton">Add Item</a>
       <div id="hideInactive">
@@ -156,20 +159,21 @@
     const RecordPinned = { Pinned: 1 };
     let db = null;
     let records = [];
+    let dialogRecordId = null;
+    let lastHidden = null;
     const settings = loadSettings();
-    let pinnedExpanded = false;
 
     function saveSettings() {
       localStorage.setItem(settingsKey, JSON.stringify(settings));
     }
+
     function loadSettings() {
       return JSON.parse(localStorage.getItem(settingsKey)) ||
         { hideInactive: false };
     }
 
-    function render(addedId, force) {
+    function render(force) {
       hideInactiveToggle.checked = settings.hideInactive;
-      document.body.classList.toggle('pinnedExpanded', pinnedExpanded);
 
       records.forEach((record, index) => {
         deriveInfo(record);
@@ -188,55 +192,17 @@
             return (!current.days || (prev && prev.days > current.days)) ? prev : current;
           });
       }
-
       const highlightDay = highlight?.recent ? highlight.pdays : highlight?.days;
-
       renderFlatUi(pinned, unpinned, highlightDay, force);
 
-      // auto-edit and focus
-      if (addedId) {
-        const record = container.querySelector(`.record[data-id="${addedId}"]`);
-        const title = record.querySelector(`.title`);
-        toggleRecord(record, true);
-        title.focus();
+      let dialogRecord;
+      if (dialogRecordId == 0) {
+        dialogRecord = {};
+      } else if (dialogRecordId) {
+        dialogRecord = records.find((r) => r.id == dialogRecordId);
       }
-    }
-
-    function toggleRecord(r, set) {
-      container.querySelectorAll('.record').forEach((el) => {
-        if (el == r) {
-          if (set != undefined && set != null) {
-            el.classList.toggle('selected', set);
-          } else {
-            el.classList.toggle('selected', !r.classList.contains('selected'));
-          }
-        } else {
-          el.classList.toggle('selected', false);
-        }
-      });
-      document.body.classList.toggle('selected', document.querySelector('.record.selected'));
-    }
-
-    function saveRecord(recordEl) {
-      const id = parseInt(recordEl.dataset.id);
-      if (!id) return;
-      const updates = {};
-      recordEl.querySelectorAll('.field').forEach((field) => {
-        if (field.dataset.field) {
-          const current = field.value.trim();
-          const change = field.dataset.original.trim() !== current;
-          if (change) {
-            console.log(`${field.dataset.field} ${field.dataset.original} -> ${current}`);
-            field.dataset.original = current;
-            updates[field.dataset.field] = current;
-          }
-        }
-      });
-      if (Object.keys(updates).length) {
-        updateRecord(db, id, updates).then(() => {
-          loadRecords();
-        });
-      }
+      document.body.classList.toggle('dialog', dialogRecord != null);
+      renderDetails(dialogRecord);
     }
 
     function deriveInfo(data) {
@@ -269,7 +235,106 @@
       data.recent = recent;
       data.today = today;
       data.active = data.state == RecordState.Active || !data.state;
+      data.pinned = data.pin == RecordPinned.Pinned;
     }
+
+    renderDetails = compose((data) => {
+      details.replaceChildren();
+      if (!data) return;
+      const dtop = document.createElement("div");
+      dtop.className = "dtop";
+      const activeStatus = document.createElement("div");
+      activeStatus.className = "activeStatus";
+      const activeInput = document.createElement("input");
+      activeInput.id = "dActive";
+      activeInput.className = "active";
+      activeInput.checked = data.active;
+      activeInput.type = "checkbox";
+      const activeLabel = document.createElement("label");
+      activeLabel.innerText = "Active";
+      activeLabel.htmlFor = 'dActive';
+      activeStatus.append(activeInput, activeLabel);
+      const pinnedStatus = document.createElement("div");
+      pinnedStatus.className = "pinnedStatus";
+      const pinnedInput = document.createElement("input");
+      pinnedInput.id = "dPinned";
+      pinnedInput.className = "pinned";
+      pinnedInput.checked = data.pinned;
+      pinnedInput.type = "checkbox";
+      const pinnedLabel = document.createElement("label");
+      pinnedLabel.innerText = "Pinned";
+      pinnedLabel.htmlFor = "dPinned";
+      pinnedStatus.append(pinnedInput, pinnedLabel);
+      const statusGroup = document.createElement("div");
+      statusGroup.className = "statusGroup";
+      statusGroup.append(activeStatus, pinnedStatus);
+      const delGroup = document.createElement("div");
+      delGroup.className = "delGroup";
+      const delButton = document.createElement("button");
+      delButton.className = "delButton";
+      delButton.innerText = "Delete";
+      delButton.disabled = !data.id;
+      delButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        let approved = confirm(`Delete item?`);
+        if (approved) {
+          deleteRecord(db, data.id).then(() => {
+            dialogRecordId = null;
+            loadRecords();
+          });
+        }
+      });
+      delGroup.append(delButton);
+      dtop.append(delGroup, statusGroup);
+
+      const title = document.createElement("textarea");
+      title.className = "title";
+      title.placeholder = "Title";
+      title.value = data.title || "";
+      title.spellcheck = false;
+      const desc = document.createElement("textarea");
+      desc.className = "desc";
+      desc.placeholder = "Description";
+      desc.value = data.desc || "";
+      desc.spellcheck = false;
+
+      const dcontrols = document.createElement("div");
+      dcontrols.className = "dcontrols";
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "cancelButton";
+      cancelButton.innerText = "Cancel";
+      cancelButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dialogRecordId = null;
+        render();
+      });
+      const saveButton = document.createElement("button");
+      saveButton.className = "saveButton";
+      saveButton.innerText = "Save";
+      saveButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const updated = {
+          'title': title.value,
+          'desc': desc.value,
+          'state': activeInput.checked ? RecordState.Active : RecordState.Inactive,
+          'pin': pinnedInput.checked ? RecordPinned.Pinned : null,
+          'createdAt': Date.now()
+        };
+        if (data.id) {
+          updateRecord(db, data.id, updated).then(() => {
+            dialogRecordId = null;
+            loadRecords();
+          });
+        } else {
+          addRecord(db, updated).then((id) => {
+            dialogRecordId = null;
+            loadRecords();
+          });
+        }
+      });
+      dcontrols.append(cancelButton, saveButton);
+      details.append(dtop, title, desc, dcontrols);
+    });
 
     function buildRecordUi(data, highlight) {
       const root = document.createElement("div");
@@ -277,50 +342,30 @@
       root.classList.toggle('highlight', highlight);
       root.dataset.id = data.id;
 
-      const pinned = data.pin == RecordPinned.Pinned;
-
-      function onFieldKeydown(e) {
-        switch (e.keyCode) {
-          case 13: // Enter key saves record
-            e.stopPropagation();
-            e.preventDefault();
-            const record = e.target.closest('.record');
-            saveRecord(record);
-            toggleRecord(record, false);
-        }
-      }
-
       const idetails = document.createElement("div");
       idetails.className = "idetails";
-      const icontrols = document.createElement("div");
-      icontrols.className = "icontrols";
-
       const col1 = document.createElement("div");
       const col2 = document.createElement("div");
       col1.className = "col1";
       col2.className = "col2";
-      const title = document.createElement("textarea");
-      title.className = "field title";
-      title.dataset.field = "title";
-      title.placeholder = "Title";
-      title.addEventListener("keydown", onFieldKeydown);
-      title.value = data.title || "";
-      title.dataset.original = title.value;
-      const desc = document.createElement("textarea");
-      desc.className = "field desc";
-      desc.dataset.field = "desc";
-      desc.placeholder = "Description";
-      desc.addEventListener("keydown", onFieldKeydown);
-      desc.value = data.desc || "";
-      desc.dataset.original = desc.value;
-      desc.spellcheck = false;
 
-      const titleText = document.createElement("div");
+      const isBlankRecord = !data.title && !data.desc;
+      const titleText = document.createElement("span");
       titleText.className = "titleText";
-      titleText.innerText = data.title || "";
+      titleText.innerText = isBlankRecord ? "Title" : (data.title || "");
+      const editText = document.createElement("span");
+      editText.className = "editText";
+      editText.innerText = "Edit";
+      editText.addEventListener("click", (e) => {
+        dialogRecordId = data.id;
+        render();
+      });
       const descText = document.createElement("div");
       descText.className = "descText";
-      descText.innerText = data.desc || "";
+      descText.innerText = isBlankRecord ? "Description" : (data.desc || "");
+      const topText = document.createElement("div");
+      topText.className = "topText";
+      topText.append(titleText, editText);
 
       const lastGroup = document.createElement("div");
       lastGroup.className = "lastGroup";
@@ -361,75 +406,14 @@
         e.stopPropagation();
       });
       lastGroup.append(lastLabel, lastInput);
-
-      const delGroup = document.createElement("div");
-      delGroup.className = "delGroup";
-      const delButton = document.createElement("button");
-      delButton.className = "delButton";
-      delButton.innerText = "Delete";
-      delButton.addEventListener("click", (e) => {
-        e.stopPropagation();
-        let approved = confirm(`Delete item?`);
-        if (approved) {
-          deleteRecord(db, data.id).then(() => {
-            toggleRecord(null, false);
-            loadRecords();
-          });
-        }
-      });
-      delGroup.append(delButton);
-
-
-      const activeStatus = document.createElement("div");
-      activeStatus.className = "activeStatus";
-      const activeInput = document.createElement("input");
-      activeInput.className = "active";
-      activeInput.checked = data.active;
-      activeInput.type = "checkbox";
-      const activeLabel = document.createElement("label");
-      activeLabel.innerText = "Active";
-      activeStatus.append(activeInput, activeLabel);
-      activeInput.addEventListener("change", (e) => {
-        const updates = {
-          state: activeInput.checked ? data.state == RecordState.Active : RecordState.Inactive
-        };
-        updateRecord(db, data.id, updates).then(() => {
-          loadRecords();
-        });
-      });
-
-      const pinnedStatus = document.createElement("div");
-      pinnedStatus.className = "pinnedStatus";
-      const pinnedInput = document.createElement("input");
-      pinnedInput.className = "pinned";
-      pinnedInput.checked = pinned;
-      pinnedInput.type = "checkbox";
-      const pinnedLabel = document.createElement("label");
-      pinnedLabel.innerText = "Pinned";
-      pinnedStatus.append(pinnedInput, pinnedLabel);
-      pinnedInput.addEventListener("change", (e) => {
-        const updates = {
-          pin: pinnedInput.checked ? RecordPinned.Pinned : null
-        };
-        updateRecord(db, data.id, updates).then(() => {
-          loadRecords();
-        });
-      });
-
-      const statusGroup = document.createElement("div");
-      statusGroup.className = "statusGroup";
-      statusGroup.append(activeStatus, pinnedStatus);
-
-      col1.append(titleText, title, descText, desc);
+      col1.append(topText, descText);
       col2.append(lastGroup);
       idetails.append(col1, col2);
-      icontrols.append(statusGroup, delGroup);
-      root.append(idetails, icontrols);
+      root.append(idetails);
       root.classList.toggle('inactive', !data.active);
-      root.classList.toggle('pinned', pinned);
+      root.classList.toggle('pinned', data.pinned);
       root.classList.toggle('recent', data.recent);
       root.classList.toggle('today', data.today);
-      root.classList.toggle('blank', !data.title);
       return root;
     }
 
@@ -461,19 +445,6 @@
         });
         container.append(box1);
       }
-      if (pinned1.length > 2) {
-        box1.classList.add('expandable');
-        const handle = document.createElement("div");
-        handle.className = "box-handle";
-        handle.addEventListener("click", (e) => {
-          pinnedExpanded = !pinnedExpanded;
-          render();
-        });
-        const handleText = document.createElement("div");
-        handleText.className = "handle-text";
-        handle.append(handleText);
-        box1.append(handle);
-      }
 
       if (unpinned1.length > 0) {
         unpinned1.forEach((record, index) => {
@@ -486,11 +457,11 @@
 
     });
 
-    async function loadRecords(addedId) {
+    async function loadRecords() {
       db = await openDatabase(storeName);
       getAll(db).then((result) => {
         records = result || [];
-        render(addedId);
+        render();
       });
     }
 
@@ -503,6 +474,7 @@
       saveSettings();
       render();
     });
+
     hideInactiveLabel.addEventListener("click", (e) => {
       e.stopPropagation();
       settings.hideInactive = !hideInactiveToggle.checked;
@@ -511,33 +483,17 @@
     });
 
     addButton.addEventListener("click", (e) => {
-      addRecord(db, {
-        createdAt: Date.now()
-      }).then((id) => {
-        loadRecords(id);
-      });
+      dialogRecordId = 0;
+      render();
     });
 
-    document.body.addEventListener("click", (e) => {
-      const clicked = e.target.closest('.record');
-      const infield = e.target.closest('.field');
-      const controls = e.target.closest('.lastGroup');
-      const previous = document.querySelector('.record.selected');
-      if (previous) {
-        if (previous != clicked || !infield) {
-          saveRecord(previous);
-          toggleRecord(clicked);
-        }
-      } else if (!controls) {
-        if (clicked) {
-          toggleRecord(clicked);
-        } else {
-          toggleRecord(null, false);
-        }
+    overlay.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!e.target.closest('#details')) {
+        dialogRecordId = null;
+        render();
       }
     });
-
-    let lastHidden = null;
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState == 'hidden') {
@@ -547,7 +503,7 @@
         let minutes = Math.floor(diff / (1000 * 60));
         if (minutes > 10) {
           console.log(`page visibility hidden ${minutes} min ago; rerender page`);
-          render(null, lastHidden);
+          render(lastHidden);
         }
       }
     });
