@@ -71,7 +71,7 @@
       &.inactive {
         .titleText, .descText, .col2 { opacity: .3; pointer-events: none; }
       }
-      &.highlight:not(.pinned) {
+      &.highlight:not(.pinned):not(.today) {
         background: #ffd6a2;
       }
       .idetails { display: flex; justify-content: space-between; padding: 7px 15px 7px 13px; }
@@ -93,7 +93,7 @@
     body:not(.dialog) #overlay { display: none; }
     #overlay {
       background: black;
-      opacity: .1;
+      opacity: .2;
       position: absolute;
       top: 0;
       border: 0;
@@ -106,32 +106,32 @@
     #details {
       position: absolute;
       background: #ffedd7;
-      box-shadow: 2px 2px 6px #dcd7d0;
-      border: 1px solid #ffbf71;
-      border-radius: 5px;
+      box-shadow: 2px 2px 6px #888;
+      border: 1px solid #5b5b5b;
+      border-radius: 10px;
       left: 0;
       right: 0;
       top: 0;
       bottom: 0;
       margin: auto;
-      width: 90%;
+      width: 80%;
       max-width: 400px;
-      max-height: 300px;
       height: fit-content;
       min-height: 100px;
       z-index: 2;
       display: flex;
       flex-direction: column;
-      padding: 5px;
       gap: 5px;
+      padding: 10px;
+      box-sizing: border-box;
       button:not(:enabled) { opacity: .5; }
       .title, .desc { resize: none; border: none; outline: none; padding: 5px; margin: 0 5px; }
       .dtop, .dcontrols { display: flex; user-select: none; }
-      .dtop { justify-content: space-between; padding: 0 5px; }
-      .dcontrols { justify-content: end; gap: 10px; padding: 5px; }
+      .dtop { justify-content: space-between; padding: 5px; }
+      .dcontrols { justify-content: end; gap: 5px; padding: 10px; }
       .delButton { background: none; border: none; color: orangered; padding: 0 2px; font-size: .9em; }
-      .cancelButton { background: none; border: none; }
-      .saveButton { background: orange; color: white; border: none; border-radius: 5px; }
+      .cancelButton { background: none; border: none; padding: 3px 10px; }
+      .saveButton { background: orange; color: white; border: none; border-radius: 5px; padding: 3px 10px; }
       .activeStatus { display: flex; gap: 5px; align-items: center; }
       .pinnedStatus { display: flex; gap: 5px; align-items: center; }
       .statusGroup { display: flex; gap: 10px; }    
@@ -310,6 +310,7 @@
       desc.placeholder = "Description";
       desc.value = data.desc || "";
       desc.spellcheck = false;
+      desc.rows = 3;
 
       const dcontrols = document.createElement("div");
       dcontrols.className = "dcontrols";
