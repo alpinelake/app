@@ -58,6 +58,14 @@
       display: flex;
       flex-direction: column;
       font-size: 16px;
+      background: white;
+      /*
+      &.pinned {
+        background: #525d73;
+        color: white;
+        &:not(.today) .editText { color: #75ff7e; }
+      }
+      */
       &.today:not(.inactive) {
         background: #beffbe; color: green;
       }
@@ -74,7 +82,12 @@
       .lastInput { width: 25px; height: 25px; accent-color: #46bc46; min-width: 25px; min-height: 25px; }
     }
 
-    .pinned-box { border-bottom: 1px solid darkgray; }
+    .pinned-box {
+      background: #FFF;
+      margin: 5px;
+      border: 1px solid #4e564a;
+      box-shadow: 2px 2px 6px #dcd7d0;
+    }
 
     body:not(.dialog) #details { display: none; }
     body:not(.dialog) #overlay { display: none; }
