@@ -106,12 +106,12 @@
     #details {
       position: absolute;
       background: #ffedd7;
-      border-radius: 10px;
+      border: 1px solid;
       left: 0;
       right: 0;
       top: 0;
       bottom: 0;
-      margin: auto;
+      margin: 25% auto auto;
       width: 80%;
       max-width: 400px;
       height: fit-content;
@@ -125,10 +125,10 @@
       button:not(:enabled) { opacity: .5; }
       .dfields { display: flex; flex-direction: column; gap: 5px; }
       .title, .desc { resize: none; outline: none; padding: 5px; margin: 0 5px; }
-      .dtop, .dcontrols { display: flex; user-select: none; }
+      .dtop, .dcontrols { display: flex; user-select: none; padding: 0 5px; }
       .dtop { justify-content: space-between; }
       .dcontrols { justify-content: end; gap: 5px; }
-      .delButton { background: none; border: none; color: orangered; padding: 0 2px; font-size: .9em; }
+      .delButton { background: none; border: none; color: #c73600; padding: 0 2px; }
       .cancelButton { background: none; border: none; padding: 3px 10px; }
       .saveButton { background: orange; color: white; border: none; border-radius: 5px; padding: 3px 10px; }
       .activeStatus { display: flex; gap: 5px; align-items: center; }
@@ -397,8 +397,6 @@
       lastInput.type = "checkbox";
       lastInput.checked = data.recent;
       function checkDone() {
-        lastInput.checked = true;
-        lastLabel.innerText = "";
         const updates = {
           last: Date.now(),
           prev: data.last
@@ -420,6 +418,9 @@
       });
       lastInput.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (!lastInput.checked) {
+          e.preventDefault();
+        }
       });
       lastGroup.append(lastLabel, lastInput);
       col1.append(topText, descText);
