@@ -93,7 +93,7 @@
     body:not(.dialog) #overlay { display: none; }
     #overlay {
       background: black;
-      opacity: .2;
+      opacity: .5;
       position: absolute;
       top: 0;
       border: 0;
@@ -106,8 +106,6 @@
     #details {
       position: absolute;
       background: #ffedd7;
-      box-shadow: 2px 2px 6px #888;
-      border: 1px solid #5b5b5b;
       border-radius: 10px;
       left: 0;
       right: 0;
@@ -121,14 +119,15 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
       padding: 10px;
       box-sizing: border-box;
       button:not(:enabled) { opacity: .5; }
-      .title, .desc { resize: none; border: none; outline: none; padding: 5px; margin: 0 5px; }
+      .dfields { display: flex; flex-direction: column; gap: 5px; }
+      .title, .desc { resize: none; outline: none; padding: 5px; margin: 0 5px; }
       .dtop, .dcontrols { display: flex; user-select: none; }
-      .dtop { justify-content: space-between; padding: 5px; }
-      .dcontrols { justify-content: end; gap: 5px; padding: 10px; }
+      .dtop { justify-content: space-between; }
+      .dcontrols { justify-content: end; gap: 5px; }
       .delButton { background: none; border: none; color: orangered; padding: 0 2px; font-size: .9em; }
       .cancelButton { background: none; border: none; padding: 3px 10px; }
       .saveButton { background: orange; color: white; border: none; border-radius: 5px; padding: 3px 10px; }
@@ -300,6 +299,8 @@
       delGroup.append(delButton);
       dtop.append(delGroup, statusGroup);
 
+      const dfields = document.createElement("div");
+      dfields.className = "dfields";
       const title = document.createElement("textarea");
       title.className = "title";
       title.placeholder = "Title";
@@ -311,6 +312,7 @@
       desc.value = data.desc || "";
       desc.spellcheck = false;
       desc.rows = 3;
+      dfields.append(title, desc);
 
       const dcontrols = document.createElement("div");
       dcontrols.className = "dcontrols";
@@ -347,7 +349,7 @@
         }
       });
       dcontrols.append(cancelButton, saveButton);
-      details.append(dtop, title, desc, dcontrols);
+      details.append(dtop, dfields, dcontrols);
     });
 
     function buildRecordUi(data, highlight) {
