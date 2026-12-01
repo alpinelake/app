@@ -58,13 +58,6 @@
       display: flex;
       flex-direction: column;
       font-size: 16px;
-      /*
-      &.pinned {
-        background: #525d73;
-        color: white;
-        &:not(.today) .editText { color: #75ff7e; }
-      }
-      */
       &.today:not(.inactive) {
         background: #beffbe; color: green;
       }
@@ -79,8 +72,7 @@
       .col2 { align-content: center; }
       .editText { font-size: .8em; color: #0D75E3; user-select: none; margin: 0 5px; }
       .descText { opacity: .7; }
-      .lastGroup { display: flex; gap: 5px; align-items: center; user-select: none; padding: 5px; text-align: right; line-height: 18px; }
-      .lastLabel { opacity: .7; }
+      .lastLabel { display: flex; gap: 5px; align-items: center; user-select: none; }
       .lastInput { width: 25px; height: 25px; accent-color: #46bc46; min-width: 25px; min-height: 25px; }
     }
 
@@ -107,12 +99,14 @@
       position: absolute;
       background: #ffedd7;
       border: 1px solid;
+      border-radius: 10px;
+      box-shadow: 3px 3px 5px #333;
       left: 0;
       right: 0;
       top: 0;
       bottom: 0;
-      margin: 25% auto auto;
-      width: 80%;
+      margin: auto;
+      width: 85%;
       max-width: 400px;
       height: fit-content;
       min-height: 100px;
@@ -220,8 +214,14 @@
     function deriveInfo(data) {
       let recent = false;
       let today = false;
-      if (data.last) {
-        const l = new Date(data.last);
+      if (!data.done) {
+        data.done = [];
+        // TODO: prev/last are deprecated
+        if (data.prev) data.done.push(data.prev);
+        if (data.last) data.done.push(data.last);
+      }
+      if (data.done && data.done.length > 0) {
+        const l = new Date(data.done.at(-1));
         const dayStart = new Date();
         dayStart.setHours(0);
         if (l > dayStart) {
@@ -237,8 +237,8 @@
         const days = Math.round((dbase - lbase) / (1000 * 60 * 60 * 24));
         data.days = days;
 
-        if (data.prev) {
-          const p = new Date(data.prev);
+        if (data.done.length > 1) {
+          const p = new Date(data.done.at(-2));
           const pbase = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 0, 0);
           const pdays = Math.round((dbase - pbase) / (1000 * 60 * 60 * 24));
           data.pdays = pdays;
@@ -383,48 +383,41 @@
       topText.className = "topText";
       topText.append(titleText, editText);
 
-      const lastGroup = document.createElement("div");
-      lastGroup.className = "lastGroup";
-      const lastLabel = document.createElement("div");
+      const lastLabel = document.createElement("label");
       lastLabel.className = "lastLabel";
       root.dataset.days = data.days || "";
       if (data.days && !data.today) {
         lastLabel.innerText = `${data.days}d`;
       }
-
       const lastInput = document.createElement("input");
       lastInput.className = "lastInput";
       lastInput.type = "checkbox";
       lastInput.checked = data.recent;
+      lastLabel.append(lastInput);
+
       function checkDone() {
         const updates = {
-          last: Date.now(),
-          prev: data.last
+          done: data.done || []
         };
+        if (lastInput.checked) {
+          updates.done.push(Date.now());
+        } else {
+          updates.done.pop();
+        }
+
         updateRecord(db, data.id, updates).then(() => {
           setTimeout(() => {
             loadRecords();
           }, 150);
         });
       }
-
-      lastLabel.addEventListener("click", (e) => {
-        e.stopPropagation();
-        checkDone();
-      });
       lastInput.addEventListener("change", (e) => {
         e.stopPropagation();
         checkDone();
       });
-      lastInput.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (!lastInput.checked) {
-          e.preventDefault();
-        }
-      });
-      lastGroup.append(lastLabel, lastInput);
+
       col1.append(topText, descText);
-      col2.append(lastGroup);
+      col2.append(lastLabel);
       idetails.append(col1, col2);
       root.append(idetails);
       root.classList.toggle('inactive', !data.active);
@@ -439,13 +432,13 @@
       container.replaceChildren();
 
       const pinned1 = pinned.sort((a,b) => {
-        let a1 = a.recent ? a.prev : a.last;
-        let b1 = b.recent ? b.prev : b.last;
+        let a1 = a.recent ? (a.done.at(-2) || a.done.at(-1)) : a.done.at(-1);
+        let b1 = b.recent ? (b.done.at(-2) || b.done.at(-1)) : b.done.at(-1);
         return a1 - b1;
       });
       const unpinned1 = unpinned.sort((a,b) => {
-        let a1 = a.recent ? a.prev : a.last;
-        let b1 = b.recent ? b.prev : b.last;
+        let a1 = a.recent ? (a.done.at(-2) || a.done.at(-1)) : a.done.at(-1);
+        let b1 = b.recent ? (b.done.at(-2) || b.done.at(-1)) : b.done.at(-1);
         return a1 - b1;
       });
 
