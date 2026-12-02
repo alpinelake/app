@@ -396,16 +396,16 @@
       lastLabel.append(lastInput);
 
       function checkDone() {
-        const updates = {
-          done: data.done || []
-        };
+        const history = data.done || [];
         if (lastInput.checked) {
-          updates.done.push(Date.now());
+          history.push(Date.now());
+          if (history.length > 52) {
+            history.shift();
+          }
         } else {
-          updates.done.pop();
+          history.pop();
         }
-
-        updateRecord(db, data.id, updates).then(() => {
+        updateRecord(db, data.id, { done: history }).then(() => {
           setTimeout(() => {
             loadRecords();
           }, 150);
@@ -431,16 +431,21 @@
       if (force) console.log(`force render ${force}`);
       container.replaceChildren();
 
-      const pinned1 = pinned.sort((a,b) => {
+      function compareFn(a, b) {
         let a1 = a.recent ? (a.done.at(-2) || a.done.at(-1)) : a.done.at(-1);
         let b1 = b.recent ? (b.done.at(-2) || b.done.at(-1)) : b.done.at(-1);
-        return a1 - b1;
-      });
-      const unpinned1 = unpinned.sort((a,b) => {
-        let a1 = a.recent ? (a.done.at(-2) || a.done.at(-1)) : a.done.at(-1);
-        let b1 = b.recent ? (b.done.at(-2) || b.done.at(-1)) : b.done.at(-1);
-        return a1 - b1;
-      });
+        if (a1 && b1) {
+          return a1 - b1;
+        } else if (a1) {
+          return -1;
+        } else if (b1) {
+          return 1;
+        }
+        return 0;
+      }
+
+      const pinned1 = pinned.sort(compareFn);
+      const unpinned1 = unpinned.sort(compareFn);
 
       const box1 = document.createElement("div");
       box1.className = "box pinned-box";
