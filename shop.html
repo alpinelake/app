@@ -33,11 +33,6 @@
       position: relative;
       display: flex;
       min-height: fit-content;
-      /*
-      &:first-child {
-        margin-top: auto;
-      }
-      */
       &.a1 { background: #97d96d; color: white; }
       &.b1 { background: #f4504f; color: white; }
       &.c1 { background: #539fdd; color: white; }
@@ -45,7 +40,7 @@
       &.none { background: white; color: black; }
       &.none button.add { color: white; }
       .list {
-        padding: 15px 25px;
+        padding: 12px 20px;
         display: flex;
         flex-wrap: wrap;
         align-content: start;
@@ -53,11 +48,11 @@
         .record {
           display: flex;
           user-select: none;
-          gap: 10px;
+          gap: 8px;
           align-items: center;
           min-width: 50%;
           &.off {
-            opacity: .3;
+            opacity: .5;
           }
         }
       }
@@ -157,8 +152,13 @@
         const catel = app.querySelector(`.category.${c.id}`);
         const container = catel.querySelector(`.list`);
         container.replaceChildren();
-        //catel.style.setProperty('flex-grow', bycat[c.id]?.length || 0);
+        catel.dataset.n = 0;
+        catel.dataset.active = 0;
+        //catel.style.setProperty('flex-grow', count);
         if (bycat[c.id]) {
+          const count = bycat[c.id].filter((r) => r.state).length;
+          catel.dataset.n = bycat[c.id].length;
+          catel.dataset.active = count;
           bycat[c.id].sort((a, b) => a.text.localeCompare(b.text));
           bycat[c.id].sort().forEach((record) => {
             const el = document.createElement("div");
