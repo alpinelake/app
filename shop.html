@@ -38,11 +38,12 @@
       &.b1 { background: #f4504f; color: white; }
       &.c1 { background: #539fdd; color: white; }
       &.d1 { background: #ffb96f; color: white; }
-      &.none { background: white; color: black; }
+      &.none { background: white; color: #5d5d5d; }
       &.none button.add { color: white; }
       .list {
         padding: 12px 20px;
         display: flex;
+        flex: 1;
         flex-wrap: wrap;
         align-content: start;
         min-height: 20px;
@@ -53,7 +54,15 @@
           align-items: center;
           min-width: 50%;
           &.off {
-            opacity: .5;
+            opacity: .3;
+          }
+          &.corner {
+            .text {
+              max-width: 85%;
+              text-overflow: ellipsis;
+              overflow: hidden;
+              white-space: nowrap;              
+            }
           }
         }
       }
@@ -61,12 +70,11 @@
         background: none;
         border: none;
         color: inherit;
-        opacity: .5;
       }
       button.add {
         position: absolute;
-        top: 7px;
-        right: 7px;
+        top: 10px;
+        right: 10px;
         border: none;
         font-size: 2em;
         color: inherit;
@@ -161,7 +169,7 @@
           catel.dataset.n = bycat[c.id].length;
           catel.dataset.active = count;
           bycat[c.id].sort((a, b) => a.text.localeCompare(b.text));
-          bycat[c.id].sort().forEach((record) => {
+          bycat[c.id].sort().forEach((record, index) => {
             const el = document.createElement("div");
             el.className = "record";
             el.classList.toggle('off', record.state != 1);
@@ -191,6 +199,9 @@
             });
             el.append(del, text);
             container.append(el);
+            if (index == 1 && el.offsetLeft > 200) {
+              el.classList.add('corner');
+            }
           });
         }
       });
